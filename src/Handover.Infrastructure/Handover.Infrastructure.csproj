@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Handover.Application\Handover.Application.csproj" />
     <ProjectReference Include="..\Handover.Domain\Handover.Domain.csproj" />
+    <ProjectReference Include="..\Handover.Integration\Handover.Integration.csproj" />
   </ItemGroup>
 
 </Project>

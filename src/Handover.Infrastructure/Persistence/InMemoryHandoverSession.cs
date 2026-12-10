@@ -1,6 +1,7 @@
 using Handover.Application.Ports;
 using Handover.Domain.Model.Entities;
 using Handover.Domain.Model.ValueObjects;
+using Handover.Infrastructure.Messaging.Inbox;
 
 namespace Handover.Infrastructure.Persistence;
 
@@ -10,6 +11,8 @@ public sealed class InMemoryHandoverSession(InMemoryHandoverStore store)
     : IShipmentHandoverRepository, IUnitOfWork
 {
     private readonly List<PendingChange> pending = [];
+    // квитанції вхідної скриньки, які мають записатися разом зі змінами
+    private readonly List<InboxRecord> pendingInbox = [];
 
     // кожне читання збирає новий екземпляр через Restore, без подій
     public Task<LoadedHandover?> FindAsync(HandoverId id)
@@ -31,15 +34,23 @@ public sealed class InMemoryHandoverSession(InMemoryHandoverStore store)
         pending.Add(new PendingChange(handover.ToState(), expectedRevision, handover.Events.ToArray()));
     }
 
+    // ставимо в чергу квитанцію, вона запишеться тільки разом з новим станом
+    public void StageInbox(InboxRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        pendingInbox.Add(record);
+    }
+
     public Task SaveChangesAsync()
     {
         try
         {
-            store.Commit(pending);
+            store.Commit(pending, pendingInbox);
         }
         finally
         {
             pending.Clear();
+            pendingInbox.Clear();
         }
         return Task.CompletedTask;
     }
