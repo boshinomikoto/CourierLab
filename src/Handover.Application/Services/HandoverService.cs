@@ -26,6 +26,19 @@ public sealed class HandoverService(
     public Task RegisterArrivalAsync(HandoverId id, TripId trip) =>
         ExecuteAsync(id, h => h.RegisterArrival(new Arrival(trip, clock.Now)));
 
+    // рейси прислали JSON про прибуття
+    // сервіс не знає тип повідомлення, перевірку і переклад передають ззовні
+    // фіксуємо як і раніше тільки після успішної команди
+    public async Task ApplyArrivalAsync<TMessage>(
+        string json,
+        Func<string, DateTimeOffset, TMessage> parse,
+        Func<TMessage, HandoverId> handoverId,
+        Func<TMessage, Arrival> toArrival)
+    {
+        var message = parse(json, clock.Now);
+        await ExecuteAsync(handoverId(message), h => h.RegisterArrival(toArrival(message)));
+    }
+
     // поточний учасник вручає відправлення одержувачу під розписку
     public async Task HandOverAsync(HandoverId id, PersonId recipient, Authorization? authorization = null)
     {
@@ -55,7 +68,7 @@ public sealed class HandoverService(
         await unitOfWork.SaveChangesAsync();
     }
 
-    // роль підтверджує «Учасники». якщо особа неактивна або ролі не має,
+    // роль підтверджує yчасники. якщо особа неактивна або ролі не має,
     // до агрегату справа не доходить
     private async Task<Actor> ConfirmAsync(PersonId person, HandoverRole role)
     {

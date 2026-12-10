@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\src\Participants.Domain\Participants.Domain.csproj" />
     <ProjectReference Include="..\..\src\Handover.Application\Handover.Application.csproj" />
     <ProjectReference Include="..\..\src\Handover.Infrastructure\Handover.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Handover.Integration\Handover.Integration.csproj" />
+    <ProjectReference Include="..\..\src\Trips\Trips.csproj" />
   </ItemGroup>
 
 </Project>
